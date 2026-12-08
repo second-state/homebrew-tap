@@ -1,6 +1,6 @@
 cask "vibebuddy" do
-  version "0.6.6"
-  sha256 "55343960f30c79e38fab2aa00bcdf5ebc6c122f49ffe69024ad49e76ad95c6bb"
+  version "0.6.7"
+  sha256 "cb21d3a73c4675b06b4761fa0d014384336432c06785fb8f6be78948e2f0a5fa"
 
   url "https://github.com/second-state/vibebuddy/releases/download/v#{version}/VibeBuddy-v#{version}-arm64.dmg"
   name "VibeBuddy"
