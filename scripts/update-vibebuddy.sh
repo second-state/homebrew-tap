@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Points Casks/vibebuddy.rb at the latest VibeBuddy release: its version and the DMG's sha256.
+# Points Casks/vibebuddy.rb at the latest VibeBuddy release: its version and the DMGs' sha256.
+# Releases ship an Apple silicon DMG and, from the release after 0.6.7, an Intel one. The cask covers Intel only when
+# the release has its DMG, so it never points at a file that doesn't exist.
 # Reads the release through the GitHub API (gh), so it needs no download. Prints the version it wrote.
 set -euo pipefail
 
@@ -8,16 +10,34 @@ cask="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/Casks/vibebuddy.rb"
 
 tag="$(gh release view --repo "${repo}" --json tagName --jq .tagName)"
 version="${tag#v}"
-digest="$(gh api "repos/${repo}/releases/tags/${tag}" \
-    --jq ".assets[] | select(.name == \"VibeBuddy-${tag}-arm64.dmg\") | .digest")"
-[[ "${digest}" == sha256:* ]] || { echo "no arm64 DMG with a digest in ${tag}" >&2; exit 1; }
+assets="$(gh api "repos/${repo}/releases/tags/${tag}" --jq '.assets[] | "\(.name) \(.digest)"')"
+digest() { awk -v name="VibeBuddy-${tag}-$1.dmg" '$1 == name { print $2 }' <<< "${assets}"; }
+arm="$(digest arm64)"
+intel="$(digest x86_64)"
+[[ "${arm}" == sha256:* ]] || { echo "no arm64 DMG with a digest in ${tag}" >&2; exit 1; }
+
+if [[ "${intel}" == sha256:* ]]; then
+  arch_lines='  arch arm: "arm64", intel: "x86_64"
+
+'
+  sha_line="sha256 arm:   \"${arm#sha256:}\",
+         intel: \"${intel#sha256:}\""
+  dmg='#{arch}'
+  arch_dependency=""
+else
+  arch_lines=""
+  sha_line="sha256 \"${arm#sha256:}\""
+  dmg="arm64"
+  arch_dependency="  depends_on arch: :arm64
+"
+fi
 
 cat > "${cask}" <<CASK
 cask "vibebuddy" do
-  version "${version}"
-  sha256 "${digest#sha256:}"
+${arch_lines}  version "${version}"
+  ${sha_line}
 
-  url "https://github.com/${repo}/releases/download/v#{version}/VibeBuddy-v#{version}-arm64.dmg"
+  url "https://github.com/${repo}/releases/download/v#{version}/VibeBuddy-v#{version}-${dmg}.dmg"
   name "VibeBuddy"
   desc "Desk companion that announces what your AI coding agents are doing"
   homepage "https://github.com/${repo}"
@@ -29,8 +49,7 @@ cask "vibebuddy" do
 
   # The app updates itself with Sparkle.
   auto_updates true
-  depends_on arch: :arm64
-  depends_on macos: :sonoma
+${arch_dependency}  depends_on macos: :sonoma
 
   app "VibeBuddy.app"
 
