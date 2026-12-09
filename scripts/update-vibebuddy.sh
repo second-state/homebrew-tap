@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Points Casks/vibebuddy.rb at the latest VibeBuddy release: its version and the DMGs' sha256.
 # Releases ship an Apple silicon DMG and, from the release after 0.6.7, an Intel one. The cask covers Intel only when
-# the release has its DMG, so it never points at a file that doesn't exist.
+# the release has its DMG, so it never points at a file that doesn't exist. The same release lowers the minimum macOS
+# from 14 to 13, so the Intel DMG's presence also decides that.
 # Reads the release through the GitHub API (gh), so it needs no download. Prints the version it wrote.
 set -euo pipefail
 
@@ -24,12 +25,14 @@ if [[ "${intel}" == sha256:* ]]; then
          intel: \"${intel#sha256:}\""
   dmg='#{arch}'
   arch_dependency=""
+  macos="ventura"
 else
   arch_lines=""
   sha_line="sha256 \"${arm#sha256:}\""
   dmg="arm64"
   arch_dependency="  depends_on arch: :arm64
 "
+  macos="sonoma"
 fi
 
 cat > "${cask}" <<CASK
@@ -49,7 +52,7 @@ ${arch_lines}  version "${version}"
 
   # The app updates itself with Sparkle.
   auto_updates true
-${arch_dependency}  depends_on macos: :sonoma
+${arch_dependency}  depends_on macos: :${macos}
 
   app "VibeBuddy.app"
 
