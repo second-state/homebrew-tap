@@ -1,8 +1,11 @@
 cask "vibebuddy" do
-  version "0.6.7"
-  sha256 "cb21d3a73c4675b06b4761fa0d014384336432c06785fb8f6be78948e2f0a5fa"
+  arch arm: "arm64", intel: "x86_64"
 
-  url "https://github.com/second-state/vibebuddy/releases/download/v#{version}/VibeBuddy-v#{version}-arm64.dmg"
+  version "0.6.8"
+  sha256 arm:   "5e0ccb766ab3c0a9e99ea86d0abbfd9133801355423210b54099eeb6a45f4c50",
+         intel: "e45e784cd1b00050297a62baba6c567c203acbcf298b797f759d23fcd3af2580"
+
+  url "https://github.com/second-state/vibebuddy/releases/download/v#{version}/VibeBuddy-v#{version}-#{arch}.dmg"
   name "VibeBuddy"
   desc "Desk companion that announces what your AI coding agents are doing"
   homepage "https://github.com/second-state/vibebuddy"
@@ -14,8 +17,7 @@ cask "vibebuddy" do
 
   # The app updates itself with Sparkle.
   auto_updates true
-  depends_on arch: :arm64
-  depends_on macos: :sonoma
+  depends_on macos: :ventura
 
   app "VibeBuddy.app"
 
