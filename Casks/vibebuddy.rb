@@ -1,9 +1,9 @@
 cask "vibebuddy" do
   arch arm: "arm64", intel: "x86_64"
 
-  version "0.6.8"
-  sha256 arm:   "5e0ccb766ab3c0a9e99ea86d0abbfd9133801355423210b54099eeb6a45f4c50",
-         intel: "e45e784cd1b00050297a62baba6c567c203acbcf298b797f759d23fcd3af2580"
+  version "0.6.9"
+  sha256 arm:   "de097769f3799b0bdf00ebae933abf12032ca3d2d0f46a38ffeae9ca8ef1a56e",
+         intel: "ebe0e1390f945fa1ef06c667efc54ebc426fd6521c6eca7ee971daa01335894b"
 
   url "https://github.com/second-state/vibebuddy/releases/download/v#{version}/VibeBuddy-v#{version}-#{arch}.dmg"
   name "VibeBuddy"
